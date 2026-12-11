@@ -49,6 +49,14 @@ Reserved Font Name. Every font carries the copyright
 0). The vendor ID is `NONE` (unregistered): register one with Microsoft
 before a commercial distribution if wanted.
 
+## 2.003
+
+Arris Mono and Arris Mono Narrow now join the Rust inner attribute prefix
+`#![`, as in `#![no_std]`. Both hash bars leave a gap on either side of
+the exclamation mark and continue to the bracket. The ligature spans
+three monospace cells and follows the editor’s contextual alternates
+(`calt`) setting. [Issue #39](https://github.com/huntrontrakkr/arris-type/issues/39)
+
 ## 2.002
 
 A focused correction for Arris Mono's optional `cv27` bracket ligature

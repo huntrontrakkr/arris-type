@@ -850,7 +850,9 @@ characters on the cell grid):
   into the ?'s bowl, and in `??` the second ?'s beak leaves the first one's
   side the same way. `#=` sets the bars of = level with the bars of #, `#:`
   the colon's dots on them, brought in; `#!` brings the ! in (# stays at
-  the start of the line). Fira Code slants the : and ! to its slanted #;
+  the start of the line). In Rust's `#![`, both hash bars stop just before
+  the ! and resume just past it at the same heights, ending at the bracket's spine.
+  Fira Code slants the : and ! to its slanted #;
   Arris's # stands upright, so they keep their own drawing.
 * **Brackets and a pipe**: in `[|` `|]` `{|` `|}` the bracket's arms run on
   to just short of the pipe, the white of `:=`: one sign, the pipe still
