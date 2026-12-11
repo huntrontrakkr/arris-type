@@ -940,18 +940,19 @@ def _hash(p):
     return hs, bars, stems
 
 
-def _hash_join(g, bracket, after=False):
+def _hash_join(g, bracket, after=False, gap=None):
     """`#{` `#[` `#(`: # and the bracket each as itself in its cell, the
     bars of # running on at their full weight until they meet the
     bracket's spine. The brace's small beak sits between the bars: # moves
     to centre on it (its bars meet the spine above and below the beak).
     ``after``: the bracket first and # after it (`]#`), the bars run back
-    to the spine."""
+    to the spine. For `#![`, both bars leave the same gap around the !."""
     p = g.p
     hs, bars, stems = _hash(p)
-    br, xb = _stamp(g, bracket, 0 if after else 1)
+    last = len(COMPONENTS[g.name]) - 1
+    br, xb = _stamp(g, bracket, 0 if after else last)
     ib = _ink_of(br, xb)
-    xh = _at(g, hs, 1 if after else 0)
+    xh = _at(g, hs, last if after else 0)
     dy = 0.0
     if bracket == 'braceleft':
         top, bot = p.cap + 0.5 * p.m, -p.under + 0.5 * p.m
@@ -967,13 +968,27 @@ def _hash_join(g, bracket, after=False):
         else:
             hits = [r for r in _runs(ib, y=y) if r[0] > xh + hs.W - 1]
             if hits:
-                g.stroke((xh + stems[-1][1] - p.sv / 2, y, th), (hits[0][0] + tuck, y))
+                start = xh + stems[-1][1] - p.sv / 2
+                if gap is not None:
+                    left, right = gap
+                    g.stroke((start, y, th), (left, y))
+                    start = right
+                g.stroke((start, y, th), (hits[0][0] + tuck, y))
 
 
 liga('#{')(lambda g: _hash_join(g, 'braceleft'))
 liga('#[')(lambda g: _hash_join(g, 'bracketleft'))
 liga('#(')(lambda g: _hash_join(g, 'parenleft'))
 liga(']#')(lambda g: _hash_join(g, 'bracketright', after=True))
+
+
+@liga('#![')
+def hash_exclam_bracket(g):
+    """Both hash bars break around the ! and resume at the same height."""
+    bang, x = _stamp(g, 'exclam', 1)
+    left, right = _runs(_ink_of(bang, x), y=0.75 * g.p.cap)[0]
+    space = _gap(g.p)
+    _hash_join(g, 'bracketleft', gap=(left - space, right + space))
 
 
 @liga('#_', after=OPERATORS + '_')                  # `#__` is a run of underscores

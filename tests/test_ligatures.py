@@ -13,7 +13,7 @@ import arris.glyphs  # noqa: F401  (the registry)
 from arris.draw import REGISTRY
 from arris.font import place
 from arris.geom import rings_to_shapely
-from arris.glyphs.ligatures import LIGATURES
+from arris.glyphs.ligatures import LIGATURES, _gap, _hash, _runs
 from arris.instances import mono_weight, params
 from arris.italic import italic
 from arris.topology import faults
@@ -76,6 +76,28 @@ def joined(font, text, **feats):
 ])
 def test_what_joins(font, text, want):
     assert joined(font, text) == want
+
+
+def test_rust_attribute_prefixes(font: Font) -> None:
+    assert shape(font, '#![no_std]') == ['LIG', 'LIG', 'uni00230021005B.liga', *shape(font, 'no_std]')]
+    assert shape(font, '#![', calt=False) == ['numbersign', 'exclam', 'bracketleft']
+    assert shape(font, '#[') == ['LIG', 'numbersign_bracketleft.liga']
+    assert shape(font, '#!/') == ['LIG', 'numbersign_exclam.liga', 'slash']
+
+
+@pytest.mark.parametrize('weight', [300, 400, 700])
+def test_rust_inner_attribute_breaks_both_bars_around_the_exclamation_stem(weight):
+    p = params(mono_weight(weight)).with_(mono=True)
+    rings, _ = place('uni00230021005B.liga', p)
+    ink = rings_to_shapely(rings)
+    _, bars, _ = _hash(p)
+    # The lower bar can sit beside the chamfer at the foot of the Bold stem.
+    # Both cuts line up with the full stem at the upper bar.
+    _, stem, _ = _runs(ink, y=bars[-1][0])
+    cut = (stem[0] - _gap(p), stem[1] + _gap(p))
+    for y, _ in bars:
+        left_bar, _, right_bar = _runs(ink, y=y)
+        assert (left_bar[1], right_bar[0]) == pytest.approx(cut, abs=1)
 
 
 def test_a_run_is_pieces_start_middle_end(font):
