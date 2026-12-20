@@ -14,7 +14,7 @@ from arris.draw import REGISTRY
 from arris.font import place
 from arris.geom import rings_to_shapely
 from arris.glyphs.ligatures import LIGATURES, _gap, _hash, _runs
-from arris.instances import mono_weight, params
+from arris.instances import mono_weight, narrow_weight, params
 from arris.italic import italic
 from arris.topology import faults
 
@@ -71,6 +71,7 @@ def joined(font, text, **feats):
     ('www.example', '^^^........'),                 # www before a dot
     ('wwww', '....'), ('[|]', '...'),                # not inside longer runs of their own
     ('<<<--', '.....'), ('-->>>', '.....'),          # a cap that starts a longer run of its own character
+    ('!->', '...'),                                  # ! still guards ordinary operators
     ('x>-1', '....'), ('|-', '..'),                  # one character and one cap: not a run
     ('a-b', '...'), ('=', '.'), ('-', '.'),
 ])
@@ -131,6 +132,35 @@ def test_cv27_joins_adjacent_box_pairs(font: Font, pairs: int, calt: bool) -> No
     text = '[]' * pairs
     assert shape(font, text, cv27=True, calt=calt) == ['LIG', 'bracketleft_bracketright.cv27'] * pairs
     assert shape(font, text, cv27=False, calt=calt) == ['bracketleft', 'bracketright'] * pairs
+
+
+@pytest.mark.parametrize('calt', [False, True], ids=['calt-off', 'calt-on'])
+def test_cv27_beside_exclamation(font: Font, calt: bool) -> None:
+    box = ['LIG', 'bracketleft_bracketright.cv27']
+    assert shape(font, '![]', calt=calt) == ['exclam', 'bracketleft', 'bracketright']
+    assert shape(font, 'vec![];', cv27=True, calt=calt) == ['v', 'e', 'c', 'exclam', *box, 'semicolon']
+    assert shape(font, '[]![]', cv27=True, calt=calt) == [*box, 'exclam', *box]
+    assert shape(font, '![][]!', cv27=True, calt=calt) == ['exclam', *box, *box, 'exclam']
+    for text in ('?[]!', '![]=', '[[]!', '![]]'):
+        assert shape(font, text, cv27=True, calt=calt) == shape(font, text, calt=calt)
+
+
+def test_cv27_respects_calt_ligatures(font: Font) -> None:
+    box = ['LIG', 'bracketleft_bracketright.cv27']
+    assert shape(font, '#![]', cv27=True) == ['LIG', 'LIG', 'uni00230021005B.liga', 'bracketright']
+    assert shape(font, '#![]', cv27=True, calt=False) == ['numbersign', 'exclam', *box]
+    assert shape(font, '!![]!=', cv27=True) == ['LIG', 'exclam_exclam.liga', *box, 'LIG', 'exclam_equal.liga']
+
+
+@pytest.mark.parametrize('narrow', [False, True], ids=['mono', 'narrow'])
+@pytest.mark.parametrize('ital', [False, True], ids=['upright', 'italic'])
+def test_cv27_exclamation_cells(font: Font, narrow: bool, ital: bool) -> None:
+    p = params(narrow_weight(400) if narrow else mono_weight(400)).with_(mono=True, narrow=narrow)
+    if ital:
+        p = italic(p).with_(cursive=True)
+    glyphs = shape(font, '![]', cv27=True)
+    assert glyphs == ['exclam', 'LIG', 'bracketleft_bracketright.cv27']
+    assert [place(g, p)[1] for g in glyphs] == [600, 600, 600]
 
 
 @pytest.mark.parametrize('text', ['[[]]', '[[]', '[]]'])
