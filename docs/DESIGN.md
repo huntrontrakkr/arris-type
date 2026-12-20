@@ -929,7 +929,7 @@ Arris draws those already):
 | `cv21` | `=<` as ⩽, the bar parallel to the chevron's lower arm, the equal sign's white square to it |
 | `cv22` | `=<` as ≤, the bar level (as `<=` is) |
 | `cv25` `cv26` `cv32` | `.-` `:-` `.=`: the dot raised to the axis (the colon's to the bars), the line run back to it |
-| `cv27` | `[]` as a box, the arms run on until they meet |
+| `cv27` | `[]` as a box, including beside `!` or another `[]`. Nested brackets stay separate. With `calt` on, `#![` takes precedence. |
 | `cv28` | `{.` `.}` with the dot raised to the brace's point |
 
 **Alignment** (`calt` too, after the ligatures, after Fira Code's;

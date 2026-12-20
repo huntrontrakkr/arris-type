@@ -49,6 +49,14 @@ Reserved Font Name. Every font carries the copyright
 0). The vendor ID is `NONE` (unregistered): register one with Microsoft
 before a commercial distribution if wanted.
 
+## 2.004
+
+With `cv27` enabled, Arris Mono and Mono Narrow now draw a box for each
+`[]` next to an exclamation mark, as in `vec![]` and `[]![]`. The fix
+applies to upright and italic styles. Each character keeps its monospace
+cell, and Rust's `#![` ligature still takes precedence when `calt` is on.
+[Issue #40](https://github.com/huntrontrakkr/arris-type/issues/40)
+
 ## 2.003
 
 Arris Mono and Arris Mono Narrow now join the Rust inner attribute prefix
