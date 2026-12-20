@@ -1,0 +1,32 @@
+# One-time launcher on the dispatch branch only. The normal release workflow
+# builds, checks, tags and publishes the merged commit on main.
+name: Start Arris 2.004 release
+on:
+  push:
+    branches: [release/dispatch-2.004]
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the release for the tested merge of PR 43
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EXPECTED: 64ccf90c7432347f13b5d12ae4ef89de06af40ba
+        run: |
+          set -euo pipefail
+          test "$GH_REPO" = "huntrontrakkr/arris-type"
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$EXPECTED"
+          if gh api "repos/$GH_REPO/git/ref/tags/v2.004" --silent 2>/dev/null; then
+            echo "v2.004 is already tagged"
+            exit 0
+          fi
+          count=$(gh api "repos/$GH_REPO/actions/workflows/release.yml/runs?head_sha=$EXPECTED" --jq .total_count)
+          test "$count" = 0
+          gh workflow run release.yml --ref main --field publish=true
